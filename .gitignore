@@ -1,0 +1,39 @@
+# ==========================================================
+# .gitignore for IE 6600 Project 2 (Streamlit app + AWS S3)
+# ==========================================================
+
+# ---------- Credentials and secrets (NEVER commit these) ----------
+# Environment variable files (AWS keys, bucket names, etc.)
+.env
+.env.*
+*.env
+!.env.example
+
+# Streamlit secrets file
+.streamlit/secrets.toml
+
+# AWS credential and config files, if copied into the project
+.aws/
+credentials
+*.pem
+*.key
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---------- Virtual environments ----------
+venv/
+.venv/
+env/
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- Editors and OS files ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
