@@ -12,6 +12,8 @@ st.write(
     "variables, not a hardcoded key."
 )
 
+##### DATA SECTION #####
+
 BUCKET_NAME = "ie6600-mamede2-2026"  # <-- replace with your own S3 bucket from Session 6
 FILE_KEY = "assignment3_pipeline_output.csv"
 
@@ -31,12 +33,16 @@ df = load_data()
 df["types"] = df["types"].apply(ast.literal_eval) # for secondary main/types
 df["moves"] = df["moves"].apply(ast.literal_eval) # neede for count moves
 
+# Capitalize the name of the Pokemons
+df["name"] = df["name"].str.title()
+
 # Extra columns in df keeping one row per Pokemon
 df["number_moves"] = df["moves"].str.len() # count moves
 df["height_m"] = df["height"] / 10 # convert decimeters to meters
 df["weight_kg"] = df["weight"] / 10 # convert hectograms to kilograms
 df["main_type"] = df["types"].str[0] # first type is the main type
 df["secondary_type"] = df["types"].str[1].fillna("None") # second type is the secondary type, if it exists
+
 
 # Table with one row per Pokemon + move
 df_moves = df[["name", "moves"]].explode("moves")
@@ -46,6 +52,8 @@ print(df[["name", "number_moves", "height_m", "weight_kg", "main_type", "seconda
 print(df_moves.shape)
 print(df_moves)
 
+##### FILTER SECTION #####
+
 # Filter 1 - Create the filters for Pokemon
 pokemon = st.sidebar.multiselect(
     "Choose a Pokemon", 
@@ -53,16 +61,80 @@ pokemon = st.sidebar.multiselect(
     default = sorted(df["name"].unique()), # start will all Pokemons selected
 )
 
+# Recommend the user to select at least one Pokemon
+if len(pokemon) == 0:
+    # Message to the user select at least one Pokemon
+    st.sidebar.warning("Select at least one Pokemon.")
+    # Nothing runs if there is no Pokemon selected
+    st.stop () 
+
 # Filter 2 - Create the filters for main_type
-pokemon = st.sidebar.multiselect(
+# Get the main types only for selected Pokemon
+available_types = sorted(df[df["name"].isin(pokemon)]["main_type"].unique())
+
+types = st.sidebar.multiselect(
     "Choose a type", 
-    options = sorted(df["main_type"].unique()), # alphabetical list of names
-    default = sorted(df["main_type"].unique()), # start will all Pokemons selected
+    options = available_types, # alphabetical list of names
+    default = available_types, # start will all Pokemons selected
 )
 
 
 # Apply both filter to df
-filtered = df[df["name"].isin(pokemon) & df["main_type"].isin(pokemon)]
+filtered = df[df["name"].isin(pokemon) & df["main_type"].isin(types)]
 
 # Apply both filter to df_moves
 filtered_moves = df_moves[df_moves["name"].isin(filtered["name"])]
+
+##### CHART SECTION #####
+# The dashboard will have three rows, first and second will have two charts each and the last one table
+
+# Chart 1 - Number of moves per Pokemon
+# If there is no Pokemon selected, the chart will stop here
+if filtered.empty:
+    # Show the message to the user select one Pokemon
+    st.warning("Select at least one type of Pokemon.")
+    # Stop the chart
+    st.stop()
+
+# Row 1: Two columns side by side
+col1, col2 = st.columns(2)
+
+with col1:
+    st.subheader("Number of moves per Pokemon")
+
+    chart1_data = filtered[["name", "number_moves"]].rename(
+        columns = {
+            "name": "Pokemon",
+            "number_moves": "Number of moves"
+            }
+    )
+
+    st.bar_chart(
+        chart1_data,
+        x = "Pokemon",
+        y = "Number of moves",
+        horizontal = True,
+        sort = "-Number of moves"
+    )
+
+
+# Chart 2 - Height vs weigh
+with col2:
+    st.subheader("Height vs weigh")
+
+    chart2_data = filtered[["name", "height_m", "weight_kg", "number_moves"]].rename(
+        columns = {
+            "name": "Pokemon",
+            "height_m": "Height (m)",
+            "weight_kg": "Weight (kg)",
+            "number_moves": "Number of moves"
+        }
+    )
+
+    st.scatter_chart(
+        chart2_data,
+        x = "Weight (kg)",
+        y = "Height (m)",
+        size = "Number of moves",
+        color = "Pokemon",
+    )
