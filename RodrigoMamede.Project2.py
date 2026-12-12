@@ -230,4 +230,5 @@ with col4: # Same rule of the chart 4
     # Show the table
     st.dataframe(table, hide_index = True)
 
-
+# AI Disclosure: This Project used AI assistance (Claude Opus 5.5) in accordance with Northeastern University's Policy. 
+# I also assure that this project was made by myself where I am the responsible for the result and explain the solution when requested.
