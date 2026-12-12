@@ -86,7 +86,7 @@ filtered_moves = df_moves[df_moves["name"].isin(filtered["name"])]
 ##### IMAGES SECTION #####
 # Images just to illustrate the Pokemon selected, no interaction
 st.sidebar.markdown("---") # Horizontal line to separate the filters
-st.sidebar.subheader("Pokemons in this study") # Title above the Pokemon
+st.sidebar.subheader("Pokemon in this study") # Title above the Pokemon
 
 # PokeAPI ID of each Pokemon
 pokemon_ids = {
@@ -199,7 +199,7 @@ with col3: # Same rule, everything indented here will reflect to this chart
         chart3_data,
         x = "Main type",
         y = "Number of Pokemon",
-        color = "Secondary type", # Pokemons with a secondary type will have a different colour
+        color = "Secondary type", # Pokemon with a secondary type will have a different colour
     )
 
 # Table of contents
