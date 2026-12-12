@@ -49,8 +49,8 @@ df_moves = df[["name", "moves"]].explode("moves")
 
 # Quick check
 print(df[["name", "number_moves", "height_m", "weight_kg", "main_type", "secondary_type"]])
-print(df_moves.shape)
-print(df_moves)
+# print(df_moves.shape)
+# print(df_moves)
 
 ##### FILTER SECTION #####
 
@@ -86,7 +86,7 @@ filtered = df[df["name"].isin(pokemon) & df["main_type"].isin(types)]
 filtered_moves = df_moves[df_moves["name"].isin(filtered["name"])]
 
 ##### CHART SECTION #####
-# The dashboard will have three rows, first and second will have two charts each and the last one table
+# The dashboard will have two rows, first will have two charts and the second will have one chart and one table of contents
 
 # Chart 1 - Number of moves per Pokemon
 # If there is no Pokemon selected, the chart will stop here
@@ -138,3 +138,57 @@ with col2:
         size = "Number of moves",
         color = "Pokemon",
     )
+
+
+# Chart 3 - Pokemon by maint type
+col3, col4 = st.columns(2)
+
+with col3:
+    st.subheader("Pokemon by main type")
+
+    chart3_data = (
+        filtered.groupby(["main_type", "secondary_type"]) # one group per combination of type
+        .size()                                            # number of Pokemon in each group
+        .reset_index(name = "Number of Pokemon")        # Turn the result back into a table with a count column
+        .rename(
+            columns = {
+                "main_type": "Main type",
+                "secondary_type": "Secondary type"
+            })
+    )
+
+    st.bar_chart(
+        chart3_data,
+        x = "Main type",
+        y = "Number of Pokemon",
+        color = "Secondary type",
+    )
+
+# Table of contents
+with col4:
+    st.subheader ("Pokemon data")
+
+    #Build the table from the filtered data, so it matches the charts
+    table = filtered_moves.merge(
+        filtered[["name", "main_type", "secondary_type", "height_m", "weight_kg"]],
+        on = "name",
+    )
+
+    # Readable columns name for the users
+    table = table.rename(
+        columns = {
+            "name": "Pokemon",
+            "main_type": "Main type",
+            "secondary_type": "Secondary type",
+            "height_m": "Height (m)",
+            "weight_kg": "Weight (kg)",
+            "moves": "Move",
+        }
+    )
+    
+    # Set the order of the table
+    table = table[["Pokemon", "Main type", "Secondary type", "Height (m)", "Weight (kg)", "Move"]]
+
+    # Show the table
+    st.dataframe(table, hide_index = True)
+
