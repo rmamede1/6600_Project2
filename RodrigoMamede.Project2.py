@@ -73,7 +73,7 @@ if len(pokemon) == 0:
 available_types = sorted(df[df["name"].isin(pokemon)]["main_type"].unique())
 
 types = st.sidebar.multiselect(
-    "Choose a type", 
+    "Choose the type", 
     options = available_types, # alphabetical list of names
     default = available_types, # start will all Pokemons selected
 )
@@ -191,4 +191,38 @@ with col4:
 
     # Show the table
     st.dataframe(table, hide_index = True)
+
+##### IMAGES SECTION #####
+# Images just to illustrate the Pokemons selected, no interaction
+st.sidebar.markdown("---") # Horizontal line to separate the filters
+st.sidebar.subheader("Pokemons in this study")
+
+# PokeAPI ID of each Pokemon
+pokemon_ids = {
+    "Charizard": 6,
+    "Blastoise": 9,
+    "Articuno": 144,
+    "Moltres": 146,
+    "Wobbuffet": 202,
+}
+
+# Official base of Pokemon, this GitHub also belongs to PokeAPI that I used on my assignment 3
+base_url = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/"
+
+# Build one image and caption per Pokemon
+image_urls = [base_url + str(pid) + ".png" for pid in pokemon_ids.values()]
+
+# Look up the types of each Pokémon in df (full data, not filtered, so all 5 always show)
+types_by_name = df.set_index("name")["types"]   # name → list of types, e.g. "Charizard" → ["fire", "flying"]
+
+# Caption = name + types, e.g. "Charizard: Fire / Flying"
+captions = [
+    name + ": " + " / ".join(t.title() for t in types_by_name[name])   # join the types with " / ", capitalized
+    for name in pokemon_ids.keys()                                      # same order as the images
+]
+
+# show all images side by side or new lines if necessary
+st.sidebar.image(image_urls, caption = captions, width = 90)
+
+st.sidebar.caption("Images and data: PokeAPI")
 
